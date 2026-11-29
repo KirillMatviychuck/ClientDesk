@@ -1,7 +1,6 @@
 export {
   canDelete,
   canEdit,
-  getInitials,
   getUserDisplayName,
   isDemoSession,
   onSessionEvent,
