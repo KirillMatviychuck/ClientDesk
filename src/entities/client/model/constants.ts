@@ -1,6 +1,4 @@
-import type { ClientSource, ClientType } from './types'
-
-export type ClientStatus = 'active' | 'archived'
+import type { ClientSource, ClientStatus, ClientType } from './types'
 
 /** Label and badge colors per status. Status is derived from `archived_at`. */
 export const CLIENT_STATUS: Record<ClientStatus, { label: string; className: string }> = {

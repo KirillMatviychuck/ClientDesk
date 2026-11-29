@@ -1,2 +1,2 @@
-export { DEFAULT_CLIENT_LIST_PARAMS, hasActiveFilters, PAGE_SIZES } from './search-params'
+export { CLIENT_LIST_URL_PARAMS, PAGE_SIZES, type ClientListUrlState } from './search-params'
 export { useClientListParams } from './use-client-list-params'

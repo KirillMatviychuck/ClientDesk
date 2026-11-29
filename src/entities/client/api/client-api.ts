@@ -25,14 +25,24 @@ const LIST_COLUMNS =
   'id, name, type, email, source, tags, archived_at, created_at, currency, primary_contact_name, open_deals_cents, unpaid_cents'
 
 /**
+ * Escapes a search term for a LIKE pattern so `%`, `_` and `\` match literally.
+ * PostgREST turns every `*` in a like pattern into `%`, so a literal star cannot
+ * be matched; it becomes `_` (any one character), the closest match.
+ */
+function toLikeTerm(term: string): string {
+  return term.replace(/[\\%_]/g, '\\$&').replaceAll('*', '_')
+}
+
+/**
  * Builds a PostgREST `or` filter for a case-insensitive substring search on
  * name, email and contact names (CLI-3). The value is double-quoted so commas
- * and parentheses in the term cannot break the filter syntax.
+ * and parentheses in the term cannot break the filter syntax, and `"` and `\`
+ * are backslash-escaped inside the quotes.
  */
 export function buildClientSearchFilter(search: string): string | null {
   const term = search.trim()
   if (!term) return null
-  const quoted = `"%${term.replace(/[\\"]/g, '\\$&')}%"`
+  const quoted = `"%${toLikeTerm(term).replace(/[\\"]/g, '\\$&')}%"`
   return ['name', 'email', 'contact_names'].map((column) => `${column}.ilike.${quoted}`).join(',')
 }
 
@@ -47,8 +57,13 @@ export async function fetchClients(params: ClientListParams): Promise<ClientList
   if (searchFilter) query = query.or(searchFilter)
   if (filters.sources.length > 0) query = query.in('source', filters.sources)
   if (filters.tags.length > 0) query = query.contains('tags', filters.tags)
-  if (filters.archived === 'active') query = query.is('archived_at', null)
-  if (filters.archived === 'archived') query = query.not('archived_at', 'is', null)
+  // Both statuses (or none) means no status filter.
+  if (filters.statuses.length === 1) {
+    query =
+      filters.statuses[0] === 'active'
+        ? query.is('archived_at', null)
+        : query.not('archived_at', 'is', null)
+  }
 
   const { data, error, count } = await query
     .order(SORT_COLUMN[sort.field], { ascending: sort.direction === 'asc', nullsFirst: false })

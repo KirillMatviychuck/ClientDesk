@@ -46,7 +46,7 @@ const params: ClientListParams = {
   pageSize: 20,
   sort: { field: 'unpaidCents', direction: 'desc' },
   search: '',
-  filters: { sources: [], tags: [], archived: 'active' },
+  filters: { sources: [], tags: [], statuses: ['active'] },
 }
 
 describe('buildClientSearchFilter', () => {
@@ -60,8 +60,18 @@ describe('buildClientSearchFilter', () => {
     )
   })
 
-  it('escapes quotes and backslashes', () => {
-    expect(buildClientSearchFilter('a"b\\c')).toContain('name.ilike."%a\\"b\\\\c%"')
+  it('escapes quotes inside the quoted value', () => {
+    expect(buildClientSearchFilter('a"b')).toContain('name.ilike."%a\\"b%"')
+  })
+
+  // Inside the quotes a backslash is doubled, so PostgREST passes `\%` to LIKE.
+  it.each([
+    ['50%', '50\\\\%'],
+    ['a_b', 'a\\\\_b'],
+    ['back\\slash', 'back\\\\\\\\slash'],
+    ['star*co', 'star_co'],
+  ])('escapes %s', (search, pattern) => {
+    expect(buildClientSearchFilter(search)).toContain(`name.ilike."%${pattern}%"`)
   })
 })
 
@@ -81,11 +91,11 @@ describe('fetchClients', () => {
     expect(result.rows[0]).toMatchObject({ name: 'Acme', openDealsCents: 0, unpaidCents: 500 })
   })
 
-  it('applies search, source, tag and archived filters', async () => {
+  it('applies search, source, tag and status filters', async () => {
     await fetchClients({
       ...params,
       search: 'jane',
-      filters: { sources: ['upwork', 'direct'], tags: ['vip'], archived: 'archived' },
+      filters: { sources: ['upwork', 'direct'], tags: ['vip'], statuses: ['archived'] },
     })
 
     expect(calls.some(([method]) => method === 'or')).toBe(true)
@@ -94,8 +104,11 @@ describe('fetchClients', () => {
     expect(calls).toContainEqual(['not', 'archived_at', 'is', null])
   })
 
-  it('applies no archive filter for "all"', async () => {
-    await fetchClients({ ...params, filters: { ...params.filters, archived: 'all' } })
-    expect(calls.some(([method]) => method === 'is' || method === 'not')).toBe(false)
-  })
+  it.each([[['active', 'archived']], [[]]] as const)(
+    'applies no status filter for %j',
+    async (statuses) => {
+      await fetchClients({ ...params, filters: { ...params.filters, statuses: [...statuses] } })
+      expect(calls.some(([method]) => method === 'is' || method === 'not')).toBe(false)
+    },
+  )
 })

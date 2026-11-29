@@ -5,20 +5,19 @@ export {
   CLIENT_TYPE_LABEL,
   CLIENT_TYPES,
   getClientStatus,
-  type ClientStatus,
 } from './constants'
 export { CLIENT_FORM_DEFAULTS, clientFormSchema, type ClientFormValues } from './client-form-schema'
 export {
-  CLIENT_ARCHIVE_FILTERS,
   CLIENT_SORT_FIELDS,
+  CLIENT_STATUSES,
   type Client,
-  type ClientArchiveFilter,
   type ClientListFilters,
   type ClientListItem,
   type ClientListPage,
   type ClientListParams,
   type ClientSortField,
   type ClientSource,
+  type ClientStatus,
   type ClientType,
   type SortDirection,
 } from './types'

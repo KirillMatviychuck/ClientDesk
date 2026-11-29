@@ -13,8 +13,13 @@ export default defineConfig([
   {
     // Single consumer for now. `entities/client` gains more with the client
     // details page, client forms, deals and invoices; `widgets/clients-table`
-    // is a self-contained page block by design (CLAUDE.md: pages compose only).
-    files: ['./src/entities/client/**', './src/widgets/clients-table/**'],
+    // is a self-contained page block by design (CLAUDE.md: pages compose only);
+    // `features/clients-filter` is one user action, as the Day 7 plan requires.
+    files: [
+      './src/entities/client/**',
+      './src/features/clients-filter/**',
+      './src/widgets/clients-table/**',
+    ],
     rules: {
       'fsd/insignificant-slice': 'off',
     },
