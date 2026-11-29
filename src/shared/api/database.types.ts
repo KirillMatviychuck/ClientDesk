@@ -58,6 +58,13 @@ export type Database = {
             foreignKeyName: 'activity_events_workspace_id_client_id_fkey'
             columns: ['workspace_id', 'client_id']
             isOneToOne: false
+            referencedRelation: 'client_list'
+            referencedColumns: ['workspace_id', 'id']
+          },
+          {
+            foreignKeyName: 'activity_events_workspace_id_client_id_fkey'
+            columns: ['workspace_id', 'client_id']
+            isOneToOne: false
             referencedRelation: 'clients'
             referencedColumns: ['workspace_id', 'id']
           },
@@ -130,6 +137,13 @@ export type Database = {
           workspace_id?: string
         }
         Relationships: [
+          {
+            foreignKeyName: 'client_contacts_workspace_id_client_id_fkey'
+            columns: ['workspace_id', 'client_id']
+            isOneToOne: false
+            referencedRelation: 'client_list'
+            referencedColumns: ['workspace_id', 'id']
+          },
           {
             foreignKeyName: 'client_contacts_workspace_id_client_id_fkey'
             columns: ['workspace_id', 'client_id']
@@ -269,6 +283,13 @@ export type Database = {
           workspace_id?: string
         }
         Relationships: [
+          {
+            foreignKeyName: 'deals_workspace_id_client_id_fkey'
+            columns: ['workspace_id', 'client_id']
+            isOneToOne: false
+            referencedRelation: 'client_list'
+            referencedColumns: ['workspace_id', 'id']
+          },
           {
             foreignKeyName: 'deals_workspace_id_client_id_fkey'
             columns: ['workspace_id', 'client_id']
@@ -443,6 +464,13 @@ export type Database = {
             foreignKeyName: 'invoices_workspace_id_client_id_fkey'
             columns: ['workspace_id', 'client_id']
             isOneToOne: false
+            referencedRelation: 'client_list'
+            referencedColumns: ['workspace_id', 'id']
+          },
+          {
+            foreignKeyName: 'invoices_workspace_id_client_id_fkey'
+            columns: ['workspace_id', 'client_id']
+            isOneToOne: false
             referencedRelation: 'clients'
             referencedColumns: ['workspace_id', 'id']
           },
@@ -591,6 +619,13 @@ export type Database = {
             foreignKeyName: 'tasks_workspace_id_client_id_fkey'
             columns: ['workspace_id', 'client_id']
             isOneToOne: false
+            referencedRelation: 'client_list'
+            referencedColumns: ['workspace_id', 'id']
+          },
+          {
+            foreignKeyName: 'tasks_workspace_id_client_id_fkey'
+            columns: ['workspace_id', 'client_id']
+            isOneToOne: false
             referencedRelation: 'clients'
             referencedColumns: ['workspace_id', 'id']
           },
@@ -688,7 +723,35 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      client_list: {
+        Row: {
+          archived_at: string | null
+          contact_names: string | null
+          created_at: string
+          currency: Database['public']['Enums']['currency_code']
+          email: string | null
+          id: string
+          name: string
+          open_deals_cents: number | null
+          phone: string | null
+          primary_contact_name: string | null
+          source: Database['public']['Enums']['client_source']
+          tags: string[]
+          type: Database['public']['Enums']['client_type']
+          unpaid_cents: number | null
+          workspace_id: string
+        }
+        ComputedFields: never
+        Relationships: [
+          {
+            foreignKeyName: 'clients_workspace_id_fkey'
+            columns: ['workspace_id']
+            isOneToOne: false
+            referencedRelation: 'workspaces'
+            referencedColumns: ['id']
+          },
+        ]
+      }
     }
     Functions: {
       cleanup_demo_accounts: { Args: Record<PropertyKey, never>; Returns: number }
