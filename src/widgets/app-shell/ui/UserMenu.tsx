@@ -1,13 +1,9 @@
 import { SettingsIcon } from 'lucide-react'
 import { Link } from 'react-router'
 
-import {
-  getInitials,
-  getUserDisplayName,
-  useCurrentWorkspace,
-  useSession,
-} from '@/entities/session'
+import { getUserDisplayName, useCurrentWorkspace, useSession } from '@/entities/session'
 
+import { getInitials } from '@/shared/lib/text'
 import { ROUTES } from '@/shared/routes'
 import { Button } from '@/shared/ui/button'
 import {
