@@ -59,6 +59,11 @@ describe('parseUrlState', () => {
   it('drops invalid and duplicate list items', () => {
     expect(parse('status=fax,archived,,archived').status).toEqual(['archived'])
   })
+
+  it('uses the default for a list with no valid items', () => {
+    expect(parse('status=fax').status).toEqual(['active'])
+    expect(parse('status=,').status).toEqual(['active'])
+  })
 })
 
 describe('writeUrlState', () => {
