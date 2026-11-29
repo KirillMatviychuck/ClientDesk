@@ -1,40 +1,19 @@
-import { useCallback, useMemo } from 'react'
-import { useSearchParams } from 'react-router'
+import { useMemo } from 'react'
 
-import type { ClientListParams } from '@/entities/client'
+import { useUrlState } from '@/shared/lib/url-state'
 
-import { parseClientListParams, toClientListSearchParams } from './search-params'
-
-type ParamsUpdate = Partial<Omit<ClientListParams, 'filters'>> & {
-  filters?: Partial<ClientListParams['filters']>
-}
+import {
+  CLIENT_LIST_URL_OPTIONS,
+  CLIENT_LIST_URL_PARAMS,
+  toClientListParams,
+} from './search-params'
 
 /**
  * Client list state (search, filters, sort, page) stored in the URL.
  * Changing anything but the page resets to the first page.
  */
 export function useClientListParams() {
-  const [searchParams, setSearchParams] = useSearchParams()
-  const params = useMemo(() => parseClientListParams(searchParams), [searchParams])
-
-  const update = useCallback(
-    (change: ParamsUpdate, options?: { replace?: boolean }) => {
-      setSearchParams(
-        (current) => {
-          const previous = parseClientListParams(current)
-          const next: ClientListParams = {
-            ...previous,
-            ...change,
-            filters: { ...previous.filters, ...change.filters },
-            page: change.page ?? 0,
-          }
-          return toClientListSearchParams(next)
-        },
-        { replace: options?.replace ?? false },
-      )
-    },
-    [setSearchParams],
-  )
-
-  return [params, update] as const
+  const [state, setState] = useUrlState(CLIENT_LIST_URL_PARAMS, CLIENT_LIST_URL_OPTIONS)
+  const params = useMemo(() => toClientListParams(state), [state])
+  return { state, params, setState }
 }

@@ -21,8 +21,6 @@ import {
 import { Input } from '@/shared/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/ui/select'
 
-import { hasActiveFilters } from '../model'
-
 const ARCHIVE_LABEL: Record<ClientArchiveFilter, string> = {
   active: 'Active',
   archived: 'Archived',
@@ -31,6 +29,7 @@ const ARCHIVE_LABEL: Record<ClientArchiveFilter, string> = {
 
 interface ClientsToolbarProps {
   params: ClientListParams
+  canReset: boolean
   onSearchChange: (search: string) => void
   onFiltersChange: (filters: Partial<ClientListParams['filters']>) => void
   onReset: () => void
@@ -38,6 +37,7 @@ interface ClientsToolbarProps {
 
 export function ClientsToolbar({
   params,
+  canReset,
   onSearchChange,
   onFiltersChange,
   onReset,
@@ -114,7 +114,7 @@ export function ClientsToolbar({
             ))}
           </SelectContent>
         </Select>
-        {hasActiveFilters(params) && (
+        {canReset && (
           <Button variant="ghost" onClick={onReset}>
             <XIcon aria-hidden />
             Reset
