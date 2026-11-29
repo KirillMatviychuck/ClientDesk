@@ -35,6 +35,7 @@ export interface DataTableProps<TData extends RowData> {
   rowCount: number
 
   sorting: SortingState
+  /** Reset to the first page here as well: a new order makes the current page meaningless. */
   onSortingChange: (next: SortingState) => void
   pagination: PaginationState
   onPaginationChange: (next: PaginationState) => void
@@ -99,11 +100,7 @@ export function DataTable<TData extends RowData>({
     manualPagination: true,
     enableMultiSort: false,
     enableRowSelection: selectable,
-    onSortingChange: toOnChange(sorting, (next) => {
-      onSortingChange(next)
-      // A new order makes the current page meaningless: go back to the first.
-      if (pagination.pageIndex !== 0) onPaginationChange({ ...pagination, pageIndex: 0 })
-    }),
+    onSortingChange: toOnChange(sorting, onSortingChange),
     onPaginationChange: toOnChange(pagination, onPaginationChange),
     onRowSelectionChange: toOnChange(rowSelection ?? {}, (next) => onRowSelectionChange?.(next)),
   })

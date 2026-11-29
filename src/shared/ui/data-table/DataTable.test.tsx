@@ -77,13 +77,12 @@ describe('DataTable', () => {
     expect(screen.queryByRole('table')).not.toBeInTheDocument()
   })
 
-  it('requests server sorting and resets to the first page', async () => {
-    const { onSortingChange, onPaginationChange } = renderTable()
+  it('requests server sorting', async () => {
+    const { onSortingChange } = renderTable()
 
     await userEvent.click(screen.getByRole('button', { name: 'Title' }))
 
     expect(onSortingChange).toHaveBeenCalledWith([{ id: 'title', desc: false }])
-    expect(onPaginationChange).toHaveBeenCalledWith({ pageIndex: 0, pageSize: 20 })
     expect(screen.queryByRole('button', { name: 'Size' })).not.toBeInTheDocument()
   })
 
