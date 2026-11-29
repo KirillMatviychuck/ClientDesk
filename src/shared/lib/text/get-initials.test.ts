@@ -8,4 +8,9 @@ describe('getInitials', () => {
     expect(getInitials('ann@example.com')).toBe('AE')
     expect(getInitials('')).toBe('?')
   })
+
+  it('skips words without letters or digits', () => {
+    expect(getInitials('Harbor & Pine')).toBe('HP')
+    expect(getInitials('Олена Коваленко')).toBe('ОК')
+  })
 })
