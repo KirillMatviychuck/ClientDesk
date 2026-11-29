@@ -46,7 +46,7 @@ const params: ClientListParams = {
   pageSize: 20,
   sort: { field: 'unpaidCents', direction: 'desc' },
   search: '',
-  filters: { sources: [], tags: [], archived: 'active' },
+  filters: { sources: [], tags: [], statuses: ['active'] },
 }
 
 describe('buildClientSearchFilter', () => {
@@ -81,11 +81,11 @@ describe('fetchClients', () => {
     expect(result.rows[0]).toMatchObject({ name: 'Acme', openDealsCents: 0, unpaidCents: 500 })
   })
 
-  it('applies search, source, tag and archived filters', async () => {
+  it('applies search, source, tag and status filters', async () => {
     await fetchClients({
       ...params,
       search: 'jane',
-      filters: { sources: ['upwork', 'direct'], tags: ['vip'], archived: 'archived' },
+      filters: { sources: ['upwork', 'direct'], tags: ['vip'], statuses: ['archived'] },
     })
 
     expect(calls.some(([method]) => method === 'or')).toBe(true)
@@ -94,8 +94,11 @@ describe('fetchClients', () => {
     expect(calls).toContainEqual(['not', 'archived_at', 'is', null])
   })
 
-  it('applies no archive filter for "all"', async () => {
-    await fetchClients({ ...params, filters: { ...params.filters, archived: 'all' } })
-    expect(calls.some(([method]) => method === 'is' || method === 'not')).toBe(false)
-  })
+  it.each([[['active', 'archived']], [[]]] as const)(
+    'applies no status filter for %j',
+    async (statuses) => {
+      await fetchClients({ ...params, filters: { ...params.filters, statuses: [...statuses] } })
+      expect(calls.some(([method]) => method === 'is' || method === 'not')).toBe(false)
+    },
+  )
 })

@@ -47,8 +47,13 @@ export async function fetchClients(params: ClientListParams): Promise<ClientList
   if (searchFilter) query = query.or(searchFilter)
   if (filters.sources.length > 0) query = query.in('source', filters.sources)
   if (filters.tags.length > 0) query = query.contains('tags', filters.tags)
-  if (filters.archived === 'active') query = query.is('archived_at', null)
-  if (filters.archived === 'archived') query = query.not('archived_at', 'is', null)
+  // Both statuses (or none) means no status filter.
+  if (filters.statuses.length === 1) {
+    query =
+      filters.statuses[0] === 'active'
+        ? query.is('archived_at', null)
+        : query.not('archived_at', 'is', null)
+  }
 
   const { data, error, count } = await query
     .order(SORT_COLUMN[sort.field], { ascending: sort.direction === 'asc', nullsFirst: false })

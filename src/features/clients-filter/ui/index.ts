@@ -1,0 +1,1 @@
+export { ClientsFilterBar } from './ClientsFilterBar'

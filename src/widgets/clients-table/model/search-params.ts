@@ -1,23 +1,13 @@
 import { z } from 'zod'
 
-import {
-  CLIENT_ARCHIVE_FILTERS,
-  CLIENT_SORT_FIELDS,
-  CLIENT_SOURCES,
-  type ClientArchiveFilter,
-  type ClientListParams,
-  type ClientSource,
-} from '@/entities/client'
-import { csvList, type UrlParams, type UrlStateOptions } from '@/shared/lib/url-state'
+import { CLIENT_SORT_FIELDS, type ClientListParams } from '@/entities/client'
+import { CLIENTS_FILTER_URL_PARAMS, type ClientsFilterValue } from '@/features/clients-filter'
+import type { UrlParams, UrlStateOptions } from '@/shared/lib/url-state'
 
 export const PAGE_SIZES = [10, 20, 50] as const
 
 /** The client list state as it is kept in the URL: flat, one key per param. */
-export interface ClientListUrlState {
-  search: string
-  sources: ClientSource[]
-  tags: string[]
-  archived: ClientArchiveFilter
+export interface ClientListUrlState extends ClientsFilterValue {
   sort: ClientListParams['sort']
   /** Zero-based page index. */
   page: number
@@ -35,10 +25,7 @@ const sortSchema = z
 
 /** URL keys and validation. The order here is the order of params in the URL. */
 export const CLIENT_LIST_URL_PARAMS: UrlParams<ClientListUrlState> = {
-  search: { key: 'q', schema: z.string().trim(), defaultValue: '' },
-  sources: { key: 'source', schema: csvList(z.enum(CLIENT_SOURCES)), defaultValue: [] },
-  tags: { schema: csvList(z.string()), defaultValue: [] },
-  archived: { schema: z.enum(CLIENT_ARCHIVE_FILTERS), defaultValue: 'active' },
+  ...CLIENTS_FILTER_URL_PARAMS,
   sort: {
     schema: sortSchema,
     defaultValue: { field: 'createdAt', direction: 'desc' },
@@ -72,22 +59,6 @@ export function toClientListParams(state: ClientListUrlState): ClientListParams 
     pageSize: state.pageSize,
     sort: state.sort,
     search: state.search,
-    filters: { sources: state.sources, tags: state.tags, archived: state.archived },
+    filters: { sources: state.sources, tags: state.tags, statuses: state.statuses },
   }
-}
-
-export const DEFAULT_CLIENT_LIST_FILTERS = {
-  search: '',
-  sources: [],
-  tags: [],
-  archived: 'active',
-} as const satisfies Partial<ClientListUrlState>
-
-export function hasActiveFilters(state: ClientListUrlState): boolean {
-  return (
-    state.search !== '' ||
-    state.sources.length > 0 ||
-    state.tags.length > 0 ||
-    state.archived !== DEFAULT_CLIENT_LIST_FILTERS.archived
-  )
 }

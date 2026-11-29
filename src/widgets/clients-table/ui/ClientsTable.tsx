@@ -2,6 +2,11 @@ import { SearchXIcon, UsersIcon } from 'lucide-react'
 import { useState } from 'react'
 
 import { useClients, type ClientListItem, type ClientSortField } from '@/entities/client'
+import {
+  ClientsFilterBar,
+  DEFAULT_CLIENTS_FILTER,
+  hasActiveClientsFilter,
+} from '@/features/clients-filter'
 import { Button } from '@/shared/ui/button'
 import {
   DataTable,
@@ -12,15 +17,8 @@ import {
 import { EmptyState } from '@/shared/ui/empty-state'
 import { ErrorState } from '@/shared/ui/error-state'
 
-import {
-  CLIENT_LIST_URL_PARAMS,
-  DEFAULT_CLIENT_LIST_FILTERS,
-  hasActiveFilters,
-  PAGE_SIZES,
-  useClientListParams,
-} from '../model'
+import { CLIENT_LIST_URL_PARAMS, PAGE_SIZES, useClientListParams } from '../model'
 import { clientColumns } from './columns'
-import { ClientsToolbar } from './ClientsToolbar'
 
 /** Searchable, filterable, server-paged client list (CLI-3). State lives in the URL. */
 export function ClientsTable() {
@@ -44,18 +42,17 @@ export function ClientsTable() {
   const handlePaginationChange = (next: PaginationState) =>
     setState({ page: next.pageIndex, pageSize: next.pageSize })
 
-  const resetFilters = () => setState(DEFAULT_CLIENT_LIST_FILTERS)
+  const resetFilters = () => setState(DEFAULT_CLIENTS_FILTER)
 
-  const filtered = hasActiveFilters(state)
+  const filtered = hasActiveClientsFilter(state)
 
   return (
     <div className="space-y-4">
-      <ClientsToolbar
-        params={params}
-        canReset={filtered}
+      <ClientsFilterBar
+        value={state}
+        // Typing replaces the history entry so Back skips the keystrokes.
         onSearchChange={(search) => setState({ search }, { replace: true })}
-        onFiltersChange={(filters) => setState(filters)}
-        onReset={resetFilters}
+        onChange={(patch) => setState(patch)}
       />
 
       {query.isError && !query.data ? (

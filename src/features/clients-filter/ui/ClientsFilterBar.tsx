@@ -1,65 +1,58 @@
-import { ChevronDownIcon, SearchIcon, XIcon } from 'lucide-react'
+import { SearchIcon, XIcon } from 'lucide-react'
 import { useEffect, useState } from 'react'
 
 import {
   CLIENT_SOURCE,
   CLIENT_SOURCES,
+  CLIENT_STATUS,
+  CLIENT_STATUSES,
   useClientTags,
-  type ClientArchiveFilter,
-  type ClientListParams,
-  type ClientSource,
 } from '@/entities/client'
 import { useDebouncedValue } from '@/shared/lib/hooks'
 import { Button } from '@/shared/ui/button'
-import {
-  DropdownMenu,
-  DropdownMenuCheckboxItem,
-  DropdownMenuContent,
-  DropdownMenuLabel,
-  DropdownMenuTrigger,
-} from '@/shared/ui/dropdown-menu'
 import { Input } from '@/shared/ui/input'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/ui/select'
 
-const ARCHIVE_LABEL: Record<ClientArchiveFilter, string> = {
-  active: 'Active',
-  archived: 'Archived',
-  all: 'All clients',
-}
+import { DEFAULT_CLIENTS_FILTER, hasActiveClientsFilter, type ClientsFilterValue } from '../model'
+import { MultiSelectFilter } from './MultiSelectFilter'
 
-interface ClientsToolbarProps {
-  params: ClientListParams
-  canReset: boolean
+const SEARCH_DEBOUNCE_MS = 300
+
+const SOURCE_OPTIONS = CLIENT_SOURCES.map((value) => ({
+  value,
+  label: CLIENT_SOURCE[value].label,
+}))
+const STATUS_OPTIONS = CLIENT_STATUSES.map((value) => ({
+  value,
+  label: CLIENT_STATUS[value].label,
+}))
+
+interface ClientsFilterBarProps {
+  value: ClientsFilterValue
+  /** Called once the search input settles. */
   onSearchChange: (search: string) => void
-  onFiltersChange: (filters: Partial<ClientListParams['filters']>) => void
-  onReset: () => void
+  /** Called for filter changes and for "Reset". */
+  onChange: (patch: Partial<ClientsFilterValue>) => void
 }
 
-export function ClientsToolbar({
-  params,
-  canReset,
-  onSearchChange,
-  onFiltersChange,
-  onReset,
-}: ClientsToolbarProps) {
-  const { filters } = params
+/** Search, source, tag and status filters for the client list (CLI-3). */
+export function ClientsFilterBar({ value, onSearchChange, onChange }: ClientsFilterBarProps) {
   const tagsQuery = useClientTags()
 
-  // The input updates instantly; the URL (and the request) after a pause.
-  const [search, setSearch] = useState(params.search)
-  const [urlSearch, setUrlSearch] = useState(params.search)
-  const debouncedSearch = useDebouncedValue(search.trim(), 300)
+  // The input updates instantly; the parent (and the request) after a pause.
+  const [search, setSearch] = useState(value.search)
+  const [appliedSearch, setAppliedSearch] = useState(value.search)
+  const debouncedSearch = useDebouncedValue(search.trim(), SEARCH_DEBOUNCE_MS)
 
-  // The URL changed (back button, "Reset", or our own write): show its value
-  // unless the input already says the same thing.
-  if (params.search !== urlSearch) {
-    setUrlSearch(params.search)
-    if (params.search !== search.trim()) setSearch(params.search)
+  // The value changed from outside (Back button, "Reset", or our own write):
+  // show it unless the input already says the same thing.
+  if (value.search !== appliedSearch) {
+    setAppliedSearch(value.search)
+    if (value.search !== search.trim()) setSearch(value.search)
   }
 
   useEffect(() => {
-    if (debouncedSearch !== params.search) onSearchChange(debouncedSearch)
-    // Only a settled input writes to the URL; URL changes must not write back.
+    if (debouncedSearch !== value.search) onSearchChange(debouncedSearch)
+    // Only a settled input reports; outside changes must not report back.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [debouncedSearch])
 
@@ -82,99 +75,33 @@ export function ClientsToolbar({
 
       <div className="flex flex-wrap items-center gap-2">
         <MultiSelectFilter
+          label="Status"
+          options={STATUS_OPTIONS}
+          selected={value.statuses}
+          onChange={(statuses) => onChange({ statuses })}
+          // With nothing selected the list would fall back to active only.
+          keepOne
+        />
+        <MultiSelectFilter
           label="Source"
-          options={CLIENT_SOURCES.map((source) => ({
-            value: source,
-            label: CLIENT_SOURCE[source].label,
-          }))}
-          selected={filters.sources}
-          onChange={(sources) => onFiltersChange({ sources: sources as ClientSource[] })}
+          options={SOURCE_OPTIONS}
+          selected={value.sources}
+          onChange={(sources) => onChange({ sources })}
         />
         <MultiSelectFilter
           label="Tags"
           options={(tagsQuery.data ?? []).map((tag) => ({ value: tag, label: tag }))}
-          selected={filters.tags}
-          onChange={(tags) => onFiltersChange({ tags })}
+          selected={value.tags}
+          onChange={(tags) => onChange({ tags })}
           emptyText={tagsQuery.isPending ? 'Loading tags…' : 'No tags yet'}
         />
-        <Select
-          value={filters.archived}
-          onValueChange={(archived) =>
-            onFiltersChange({ archived: archived as ClientArchiveFilter })
-          }
-        >
-          <SelectTrigger aria-label="Archive status" className="w-32">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {(Object.keys(ARCHIVE_LABEL) as ClientArchiveFilter[]).map((value) => (
-              <SelectItem key={value} value={value}>
-                {ARCHIVE_LABEL[value]}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-        {canReset && (
-          <Button variant="ghost" onClick={onReset}>
+        {hasActiveClientsFilter(value) && (
+          <Button variant="ghost" onClick={() => onChange(DEFAULT_CLIENTS_FILTER)}>
             <XIcon aria-hidden />
             Reset
           </Button>
         )}
       </div>
     </div>
-  )
-}
-
-interface MultiSelectFilterProps {
-  label: string
-  options: { value: string; label: string }[]
-  selected: string[]
-  onChange: (next: string[]) => void
-  emptyText?: string
-}
-
-function MultiSelectFilter({
-  label,
-  options,
-  selected,
-  onChange,
-  emptyText = 'No options',
-}: MultiSelectFilterProps) {
-  const toggle = (value: string, checked: boolean) =>
-    onChange(checked ? [...selected, value] : selected.filter((item) => item !== value))
-
-  return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button variant="outline" className={selected.length > 0 ? 'border-primary/50' : ''}>
-          {label}
-          {selected.length > 0 && (
-            <span className="rounded-full bg-primary px-1.5 text-xs text-primary-foreground">
-              {selected.length}
-            </span>
-          )}
-          <ChevronDownIcon aria-hidden className="text-muted-foreground" />
-        </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="start" className="max-h-72 min-w-44 overflow-y-auto">
-        {options.length === 0 ? (
-          <DropdownMenuLabel className="font-normal text-muted-foreground">
-            {emptyText}
-          </DropdownMenuLabel>
-        ) : (
-          options.map((option) => (
-            <DropdownMenuCheckboxItem
-              key={option.value}
-              checked={selected.includes(option.value)}
-              onCheckedChange={(checked) => toggle(option.value, checked)}
-              // Keep the menu open to pick several values.
-              onSelect={(event) => event.preventDefault()}
-            >
-              {option.label}
-            </DropdownMenuCheckboxItem>
-          ))
-        )}
-      </DropdownMenuContent>
-    </DropdownMenu>
   )
 }

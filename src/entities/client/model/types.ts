@@ -35,15 +35,19 @@ export type ClientSortField = (typeof CLIENT_SORT_FIELDS)[number]
 
 export type SortDirection = 'asc' | 'desc'
 
-/** Which clients to show by archive state (CLI-3, CLI-5: archived are hidden by default). */
-export const CLIENT_ARCHIVE_FILTERS = ['active', 'archived', 'all'] as const
-export type ClientArchiveFilter = (typeof CLIENT_ARCHIVE_FILTERS)[number]
+/** Client status, derived from `archived_at`. */
+export const CLIENT_STATUSES = ['active', 'archived'] as const
+export type ClientStatus = (typeof CLIENT_STATUSES)[number]
 
 export interface ClientListFilters {
   sources: ClientSource[]
   /** A client matches when it has every selected tag. */
   tags: string[]
-  archived: ClientArchiveFilter
+  /**
+   * Statuses to show. An empty list or every status shows all clients
+   * (CLI-5: the list shows only active clients by default).
+   */
+  statuses: ClientStatus[]
 }
 
 export interface ClientListParams {

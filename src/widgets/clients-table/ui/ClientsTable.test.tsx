@@ -81,7 +81,7 @@ describe('ClientsTable', () => {
         page: 1,
         search: 'acme',
         sort: { field: 'name', direction: 'asc' },
-        filters: { sources: ['upwork'], tags: [], archived: 'active' },
+        filters: { sources: ['upwork'], tags: [], statuses: ['active'] },
       }),
     )
     expect(screen.getByRole('link', { name: 'Acme' })).toHaveAttribute('href', '/clients/c1')
@@ -109,7 +109,7 @@ describe('ClientsTable', () => {
 
   it('offers to clear filters when nothing matches', async () => {
     useClients.mockReturnValue(success([]))
-    renderAt('/clients?q=zzz&archived=all')
+    renderAt('/clients?q=zzz&status=active,archived')
 
     expect(screen.getByText('No clients match')).toBeInTheDocument()
     await userEvent.click(screen.getByRole('button', { name: 'Clear filters' }))
