@@ -27,16 +27,16 @@ export const clientColumns: DataTableColumnDef<ClientListItem>[] = [
       <div className="flex items-center gap-3">
         <ClientAvatar name={client.name} />
         <div className="min-w-0">
-          <div className="flex items-center gap-2">
-            <Link
-              to={buildPath.clientDetails(client.id)}
-              className="max-w-56 truncate font-medium hover:underline focus-visible:underline focus-visible:outline-none"
-            >
-              {client.name}
-            </Link>
+          <Link
+            to={buildPath.clientDetails(client.id)}
+            className="block max-w-48 truncate font-medium hover:underline focus-visible:underline focus-visible:outline-none"
+          >
+            {client.name}
+          </Link>
+          <div className="flex items-center gap-2 text-xs text-muted-foreground">
+            {CLIENT_TYPE_LABEL[client.type]}
             {getClientStatus(client) === 'archived' && <ClientStatusBadge status="archived" />}
           </div>
-          <div className="text-xs text-muted-foreground">{CLIENT_TYPE_LABEL[client.type]}</div>
         </div>
       </div>
     ),
@@ -44,8 +44,15 @@ export const clientColumns: DataTableColumnDef<ClientListItem>[] = [
   {
     id: 'primaryContactName',
     accessorKey: 'primaryContactName',
-    header: 'Primary contact',
-    cell: ({ row }) => row.original.primaryContactName ?? <Muted />,
+    header: 'Contact',
+    cell: ({ row }) =>
+      row.original.primaryContactName ? (
+        <span className="block max-w-32 truncate" title={row.original.primaryContactName}>
+          {row.original.primaryContactName}
+        </span>
+      ) : (
+        <Muted />
+      ),
   },
   {
     id: 'email',
@@ -53,7 +60,11 @@ export const clientColumns: DataTableColumnDef<ClientListItem>[] = [
     header: 'Email',
     cell: ({ row }) =>
       row.original.email ? (
-        <a href={`mailto:${row.original.email}`} className="hover:underline">
+        <a
+          href={`mailto:${row.original.email}`}
+          title={row.original.email}
+          className="block max-w-40 truncate hover:underline"
+        >
           {row.original.email}
         </a>
       ) : (
