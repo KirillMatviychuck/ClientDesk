@@ -1,4 +1,7 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
+
+// The entity's public API pulls in the Supabase client, which needs env vars.
+vi.mock('@/shared/api', () => ({ supabase: {} }))
 
 import {
   DEFAULT_CLIENT_LIST_PARAMS,
