@@ -60,8 +60,18 @@ describe('buildClientSearchFilter', () => {
     )
   })
 
-  it('escapes quotes and backslashes', () => {
-    expect(buildClientSearchFilter('a"b\\c')).toContain('name.ilike."%a\\"b\\\\c%"')
+  it('escapes quotes inside the quoted value', () => {
+    expect(buildClientSearchFilter('a"b')).toContain('name.ilike."%a\\"b%"')
+  })
+
+  // Inside the quotes a backslash is doubled, so PostgREST passes `\%` to LIKE.
+  it.each([
+    ['50%', '50\\\\%'],
+    ['a_b', 'a\\\\_b'],
+    ['back\\slash', 'back\\\\\\\\slash'],
+    ['star*co', 'star_co'],
+  ])('escapes %s', (search, pattern) => {
+    expect(buildClientSearchFilter(search)).toContain(`name.ilike."%${pattern}%"`)
   })
 })
 
